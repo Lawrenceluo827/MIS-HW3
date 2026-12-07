@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-slate-950 text-slate-200 antialiased;
+  background-image:
+    radial-gradient(900px circle at 12% -10%, rgba(99, 102, 241, 0.18), transparent 55%),
+    radial-gradient(700px circle at 92% 0%, rgba(34, 211, 238, 0.12), transparent 50%),
+    radial-gradient(800px circle at 50% 120%, rgba(168, 85, 247, 0.12), transparent 55%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  .card {
+    @apply relative rounded-2xl border border-white/10 bg-white/[0.04] p-5
+           shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl;
+  }
+
+  .card-title {
+    @apply text-sm font-semibold tracking-wide text-slate-200;
+  }
+
+  .card-subtitle {
+    @apply text-xs text-slate-400;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+}
+
+/* Recharts tooltip cursor / grid tuning */
+.recharts-cartesian-axis-tick text {
+  font-size: 11px;
+  fill: rgb(148 163 184);
+}
+
+.recharts-default-tooltip {
+  border-radius: 12px !important;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+}
