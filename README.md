@@ -66,8 +66,8 @@ Requirements: Docker Engine 24+ with the Compose v2 plugin. Nothing else — Nod
 and Python run inside the images.
 
 ```bash
-git clone <this-repository-url>
-cd <repository>
+git clone https://github.com/Lawrenceluo827/MIS-HW3.git
+cd MIS-HW3
 
 # optional: copy the sample env if the default ports are already taken
 cp .env.example .env
@@ -156,7 +156,7 @@ curl -X POST http://localhost:8000/api/orders \
 |---|---|---|
 | **API tests (pytest)** | PR + push | starts a PostgreSQL 16 **service container**, installs the backend, runs the contract tests |
 | **Compose build & smoke test** | PR + push | `docker compose config` lint, `up -d --build --wait`, then hits the stack through nginx: `/api/health`, `/api/dashboard`, the static page and `POST /api/orders` |
-| **Publish images to GHCR** | push to `main` only | builds both images with BuildKit and pushes `ghcr.io/<owner>/<repo>-backend` and `-frontend`, tagged `latest` + commit SHA |
+| **Publish images to GHCR** | push to `main` only | builds both images with BuildKit and pushes `ghcr.io/lawrenceluo827/mis-hw3-backend` and `-frontend`, tagged `latest` + commit SHA |
 | **Deploy to server** | push to `main`, opt-in | SSHes into the target host and runs `docker compose pull && up -d` |
 
 The smoke-test job is the CI/CD contract of this repository: if it is green, the
@@ -172,9 +172,9 @@ same source produces a working three-tier deployment.
 
    ```yaml
    backend:
-     image: ghcr.io/<owner>/<repo>-backend:latest
+     image: ghcr.io/lawrenceluo827/mis-hw3-backend:latest
    frontend:
-     image: ghcr.io/<owner>/<repo>-frontend:latest
+     image: ghcr.io/lawrenceluo827/mis-hw3-frontend:latest
    ```
 
 Until `DEPLOY_ENABLED` is set the job is skipped, so the workflow stays green.
