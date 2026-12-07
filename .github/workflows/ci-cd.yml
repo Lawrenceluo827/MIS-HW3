@@ -94,24 +94,11 @@ jobs:
 
           echo "--- health (frontend -> backend -> postgres) ---"
           curl -fsS http://localhost:8080/api/health | tee health.json
-          python3 -c "
-import json
-body = json.load(open('health.json'))
-assert body['status'] == 'ok', body
-assert body['database'] == 'ok', body
-print('health ok')
-"
+          python3 -c "import json; b = json.load(open('health.json')); assert b['status'] == 'ok' and b['database'] == 'ok', b; print('health ok')"
 
           echo "--- dashboard payload ---"
           curl -fsS http://localhost:8080/api/dashboard > dashboard.json
-          python3 -c "
-import json
-data = json.load(open('dashboard.json'))
-assert len(data['monthlySales']) == 12, 'expected 12 months'
-assert data['summary']['totalOrders'] > 0, 'no orders seeded'
-assert len(data['topProducts']) == 10, 'expected 10 products'
-print('dashboard ok, orders =', data['summary']['totalOrders'])
-"
+          python3 -c "import json; d = json.load(open('dashboard.json')); assert len(d['monthlySales']) == 12; assert d['summary']['totalOrders'] > 0; assert len(d['topProducts']) == 10; print('dashboard ok, orders =', d['summary']['totalOrders'])"
 
           echo "--- static frontend ---"
           curl -fsS http://localhost:8080/ | grep -q 'id="root"'
@@ -123,12 +110,7 @@ print('dashboard ok, orders =', data['summary']['totalOrders'])
             -H 'Content-Type: application/json' \
             -d "{\"product_id\": ${PRODUCT_ID}, \"quantity\": 2, \"region\": \"Europe\", \"age_group\": \"25-34\", \"gender\": \"Female\", \"channel\": \"web\"}" \
             -o created.json -w 'HTTP %{http_code}\n'
-          python3 -c "
-import json
-order = json.load(open('created.json'))
-assert order['quantity'] == 2, order
-print('order persisted, id =', order['id'])
-"
+          python3 -c "import json; o = json.load(open('created.json')); assert o['quantity'] == 2, o; print('order persisted, id =', o['id'])"
 
       - name: Dump logs on failure
         if: failure()
