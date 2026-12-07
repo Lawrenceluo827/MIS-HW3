@@ -62,7 +62,8 @@ def test_create_order_is_persisted(client: TestClient) -> None:
             "age_group": "25-34",
             "gender": "Female",
             "channel": "web",
-            "ordered_on": f"{YEAR}-03-15",
+            # The seeded orders stop on the 28th, so this is always the newest row.
+            "ordered_on": f"{YEAR}-12-31",
         },
     )
     assert created.status_code == 201, created.text
