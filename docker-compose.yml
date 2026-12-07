@@ -1,0 +1,84 @@
+name: mis2001-ass3
+
+services:
+  # ---------- tier 3: database ----------
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sales}
+      POSTGRES_USER: ${POSTGRES_USER:-sales}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sales}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      # Host port is configurable so it does not clash with a local Postgres.
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sales} -d ${POSTGRES_DB:-sales}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - appnet
+
+  # ---------- tier 2: API ----------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: mis2001-ass3-backend:local
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sales}:${POSTGRES_PASSWORD:-sales}@db:5432/${POSTGRES_DB:-sales}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173}
+      SEED_ON_STARTUP: ${SEED_ON_STARTUP:-true}
+      SEED_CUSTOMERS: ${SEED_CUSTOMERS:-15000}
+      SEED_ORDERS: ${SEED_ORDERS:-48000}
+      CURRENT_YEAR: ${CURRENT_YEAR:-2026}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_HOST_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - appnet
+
+  # ---------- tier 1: web UI ----------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: mis2001-ass3-frontend:local
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_HOST_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://127.0.0.1/index.html || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks:
+      - appnet
+
+volumes:
+  db-data:
+    driver: local
+
+networks:
+  appnet:
+    driver: bridge
